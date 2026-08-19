@@ -1,0 +1,193 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    String    @id @default(cuid())
+  email                 String    @unique
+  passwordHash          String
+  firstName             String
+  lastName              String
+  phone                 String?
+  role                  String    @default("CUSTOMER")
+  dateOfBirth           DateTime?
+  driversLicenceNumber  String?   @unique
+  licenceExpiry         DateTime?
+  isVerified            Boolean   @default(false)
+  verificationToken     String?
+  failedLoginAttempts   Int       @default(0)
+  lockedUntil           DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  bookings              Booking[]
+  agreements            RentalAgreement[]
+  auditLogs             AuditLog[]
+
+  @@map("users")
+}
+
+model RentalLocation {
+  id        String   @id @default(cuid())
+  name      String
+  address   String
+  city      String
+  phone     String?
+  createdAt DateTime @default(now())
+
+  vehicles         Vehicle[]
+  pickupBookings   Booking[] @relation("PickupLocation")
+  returnBookings   Booking[] @relation("ReturnLocation")
+
+  @@map("rental_locations")
+}
+
+model Vehicle {
+  id                 String   @id @default(cuid())
+  make               String
+  model              String
+  year               Int
+  color              String
+  registrationPlate  String   @unique
+  category           String
+  transmission       String
+  fuelType           String
+  seatingCapacity    Int
+  dailyRate          Float
+  mileageAllowanceKm Int      @default(200)
+  excessMileageRate  Float    @default(0.35)
+  status             String   @default("AVAILABLE")
+  features           String   @default("[]")
+  imageUrl           String
+  odometer           Int      @default(0)
+  minAge             Int      @default(21)
+  locationId         String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  location     RentalLocation     @relation(fields: [locationId], references: [id])
+  bookings     Booking[]
+  agreements   RentalAgreement[]
+  maintenance  MaintenanceNote[]
+
+  @@map("vehicles")
+}
+
+model Booking {
+  id                String    @id @default(cuid())
+  reference         String    @unique
+  customerId        String
+  vehicleId         String
+  pickupLocationId  String
+  returnLocationId  String
+  pickupAt          DateTime
+  returnAt          DateTime
+  status            String    @default("PENDING_PAYMENT")
+  addOns            String    @default("[]")
+  baseAmount        Float
+  addOnAmount       Float     @default(0)
+  taxAmount         Float
+  totalAmount       Float
+  refundAmount      Float     @default(0)
+  expiresAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  customer       User             @relation(fields: [customerId], references: [id])
+  vehicle        Vehicle          @relation(fields: [vehicleId], references: [id])
+  pickupLocation RentalLocation   @relation("PickupLocation", fields: [pickupLocationId], references: [id])
+  returnLocation RentalLocation   @relation("ReturnLocation", fields: [returnLocationId], references: [id])
+  payments       Payment[]
+  invoices       Invoice[]
+  agreement      RentalAgreement?
+
+  @@index([vehicleId, status])
+  @@index([customerId])
+  @@map("bookings")
+}
+
+model RentalAgreement {
+  id               String    @id @default(cuid())
+  bookingId        String    @unique
+  customerId       String
+  vehicleId        String
+  depositAmount    Float
+  odometerOut      Int
+  fuelLevelOut     String
+  conditionOut     String    @default("[]")
+  odometerIn       Int?
+  fuelLevelIn      String?
+  conditionIn      String?
+  licenseVerified  Boolean   @default(false)
+  checkoutAt       DateTime?
+  checkinAt        DateTime?
+  extraCharges     Float     @default(0)
+  extraChargeNotes String?
+  createdAt        DateTime  @default(now())
+
+  booking  Booking @relation(fields: [bookingId], references: [id])
+  customer User    @relation(fields: [customerId], references: [id])
+  vehicle  Vehicle @relation(fields: [vehicleId], references: [id])
+
+  @@map("rental_agreements")
+}
+
+model Payment {
+  id             String   @id @default(cuid())
+  bookingId      String
+  amount         Float
+  method         String
+  status         String
+  authorizationCode String?
+  failureReason  String?
+  createdAt      DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+
+  @@map("payments")
+}
+
+model Invoice {
+  id           String   @id @default(cuid())
+  bookingId    String
+  type         String
+  lineItems    String
+  subtotal     Float
+  taxAmount    Float
+  total        Float
+  createdAt    DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+
+  @@map("invoices")
+}
+
+model MaintenanceNote {
+  id        String   @id @default(cuid())
+  vehicleId String
+  note      String
+  createdAt DateTime @default(now())
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id])
+
+  @@map("maintenance_notes")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@map("audit_logs")
+}
