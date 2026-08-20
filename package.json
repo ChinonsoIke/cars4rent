@@ -5,6 +5,12 @@
     "install:all": "npm install --prefix backend && npm install --prefix frontend",
     "dev:api": "npm run dev --prefix backend",
     "dev:web": "npm run dev --prefix frontend",
+    "build": "npm run prisma:generate --prefix backend && npm run build --prefix frontend",
+    "start": "npm run start:prod --prefix backend",
+    "start:local": "npm run build && NODE_ENV=production npm start --prefix backend",
     "test": "npm test --prefix backend"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

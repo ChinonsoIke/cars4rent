@@ -9,5 +9,5 @@ setInterval(() => {
 }, 60 * 1000);
 
 app.listen(env.port, () => {
-  console.log(`Cars4Rent API listening on http://localhost:${env.port}`);
+  console.log(`Cars4Rent listening on http://localhost:${env.port}`);
 });

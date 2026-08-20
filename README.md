@@ -82,6 +82,25 @@ Covers pricing, lockout, overlap prevention, underage rejection, 24h modify rule
 - Payment adapter never persists PAN
 - Secrets come from environment variables (`.env`), not source
 
+## One process (frontend + backend together)
+
+The React app calls `/api`, so it does not need a separate frontend host. Build the client, then start Express: it serves `frontend/dist` and the API on the **same port**.
+
+```bash
+npm run install:all
+npm run start:local
+```
+
+Open [http://localhost:4000](http://localhost:4000). Day-to-day work can still use two terminals (`dev:api` + `dev:web`) as above.
+
 ## Cloud extra credit
 
-Deploy API + web to any Node host (Render, Railway, Fly). Point `DATABASE_URL` at Postgres by changing the Prisma `provider` to `postgresql`, set `JWT_SECRET` and `CORS_ORIGIN` in the host’s secret store, and run `prisma migrate deploy` then `prisma db seed`.
+Deploy the **repo root** as a single Node web service (Render, Railway, Fly). Example Render settings:
+
+- **Build:** `npm run install:all && npm run build`
+- **Start:** `npm start`
+- **Env vars:** `NODE_ENV=production`, `PORT` (the host usually sets this), `JWT_SECRET`, `SKIP_EMAIL_VERIFY=true`, `DATABASE_URL`, `CORS_ORIGIN=https://your-app.onrender.com`
+
+Then seed once (`cd backend && npm run prisma:seed`) so the demo accounts exist.
+
+SQLite (`file:./dev.db`) is fine for a class demo on a host with a persistent disk. On ephemeral free tiers the file is wiped on each deploy; use Postgres for a durable extra-credit deploy (change `provider` in `prisma/schema.prisma` to `postgresql` and set `DATABASE_URL` to the hosted database). Never put `JWT_SECRET` in git.

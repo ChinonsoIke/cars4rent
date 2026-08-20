@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const env = require('./config/env');
@@ -8,9 +10,15 @@ const bookingRoutes = require('./routes/bookingRoutes');
 const staffRoutes = require('./routes/staffRoutes');
 const opsRoutes = require('./routes/opsRoutes');
 
+const FRONTEND_DIST = path.join(__dirname, '../../frontend/dist');
+
 function createApp() {
   const app = express();
-  app.use(cors({ origin: env.corsOrigin, credentials: true }));
+  const origins = String(env.corsOrigin || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  app.use(cors({ origin: origins.length ? origins : true, credentials: true }));
   app.use(express.json());
 
   app.get('/api/health', (req, res) => {
@@ -22,6 +30,15 @@ function createApp() {
   app.use('/api/bookings', bookingRoutes);
   app.use('/api/staff', staffRoutes);
   app.use('/api/ops', opsRoutes);
+
+  if (fs.existsSync(FRONTEND_DIST)) {
+    app.use(express.static(FRONTEND_DIST));
+    app.use((req, res, next) => {
+      if (req.path.startsWith('/api')) return next();
+      if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+      res.sendFile(path.join(FRONTEND_DIST, 'index.html'));
+    });
+  }
 
   app.use(notFound);
   app.use(errorHandler);
