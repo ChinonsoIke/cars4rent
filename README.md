@@ -99,7 +99,7 @@ Deploy the **repo root** as a single Node web service (Render, Railway, Fly). Ex
 
 - **Build:** `npm run install:all && npm run build`
 - **Start:** `npm start`
-- **Env vars:** `NODE_ENV=production`, `PORT` (the host usually sets this), `JWT_SECRET`, `SKIP_EMAIL_VERIFY=true`, `DATABASE_URL`, `CORS_ORIGIN=https://your-app.onrender.com`
+- **Env vars:** `NODE_ENV=production`, `NPM_CONFIG_PRODUCTION=false` (so Vite is installed during build), `PORT` (the host usually sets this), `JWT_SECRET`, `SKIP_EMAIL_VERIFY=true`, `DATABASE_URL`, `CORS_ORIGIN=https://your-app.onrender.com`
 
 Then seed once (`cd backend && npm run prisma:seed`) so the demo accounts exist.
 
