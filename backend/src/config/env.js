@@ -11,4 +11,8 @@ module.exports = {
   taxRate: Number(process.env.TAX_RATE) || 0.1,
   paymentTimeoutMinutes: Number(process.env.PAYMENT_TIMEOUT_MINUTES) || 15,
   skipEmailVerify: process.env.SKIP_EMAIL_VERIFY === 'true',
+  seedDatabase: ['true', '1', 'yes', 'reset'].includes(
+    String(process.env.SEED_DATABASE || '').toLowerCase()
+  ),
+  seedReset: String(process.env.SEED_DATABASE || '').toLowerCase() === 'reset',
 };

@@ -12,8 +12,17 @@ const daysFromNow = (n) => {
   return d;
 };
 
-async function main() {
-  await prisma.auditLog.deleteMany();
+async function seed({ reset = true } = {}) {
+  try {
+    if (!reset) {
+      const existing = await prisma.user.count();
+      if (existing > 0) {
+        console.log('Database already has data; skipping seed.');
+        return;
+      }
+    }
+
+    await prisma.auditLog.deleteMany();
   await prisma.invoice.deleteMany();
   await prisma.payment.deleteMany();
   await prisma.rentalAgreement.deleteMany();
@@ -286,13 +295,16 @@ async function main() {
   console.log('  fleet@cars4rent.com / Fleet123!');
   console.log('  manager@cars4rent.com / Manager123!');
   console.log('  customer@cars4rent.com / Customer123!');
+  } finally {
+    await prisma.$disconnect();
+  }
 }
 
-main()
-  .catch((e) => {
+if (require.main === module) {
+  seed({ reset: true }).catch((e) => {
     console.error(e);
     process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
   });
+}
+
+module.exports = { seed };

@@ -8,6 +8,18 @@ setInterval(() => {
   bookingService.expirePending().catch((err) => console.error('expire job', err));
 }, 60 * 1000);
 
-app.listen(env.port, () => {
-  console.log(`Cars4Rent listening on http://localhost:${env.port}`);
+async function start() {
+  if (env.seedDatabase) {
+    const { seed } = require('../prisma/seed');
+    await seed({ reset: env.seedReset });
+  }
+
+  app.listen(env.port, () => {
+    console.log(`Cars4Rent listening on http://localhost:${env.port}`);
+  });
+}
+
+start().catch((err) => {
+  console.error('Failed to start', err);
+  process.exit(1);
 });
