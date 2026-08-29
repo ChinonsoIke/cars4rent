@@ -15,7 +15,7 @@ async function start() {
   }
 
   app.listen(env.port, () => {
-    console.log(`Cars4Rent listening on http://localhost:${env.port}`);
+    console.log(`Cars4Rent listening on http://localhost:${env.port} (db: ${env.dbProvider})`);
   });
 }
 

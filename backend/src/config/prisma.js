@@ -1,5 +1,6 @@
-const { PrismaClient } = require('@prisma/client');
+const { createPrismaClient } = require('./database');
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 module.exports = prisma;
+module.exports.createPrismaClient = createPrismaClient;

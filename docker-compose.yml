@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: cars4rent
+      POSTGRES_PASSWORD: cars4rent
+      POSTGRES_DB: cars4rent
+    volumes:
+      - cars4rent_pg:/var/lib/postgresql/data
+
+volumes:
+  cars4rent_pg:

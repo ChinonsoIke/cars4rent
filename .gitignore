@@ -8,4 +8,5 @@ coverage/
 .vscode/
 backend/prisma/dev.db
 backend/prisma/dev.db-journal
+backend/generated/
 frontend/dist/

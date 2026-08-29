@@ -22,7 +22,7 @@ function createApp() {
   app.use(express.json());
 
   app.get('/api/health', (req, res) => {
-    res.json({ ok: true, name: 'Cars4Rent API', env: env.env });
+    res.json({ ok: true, name: 'Cars4Rent API', env: env.env, db: env.dbProvider });
   });
 
   app.use('/api/auth', authRoutes);

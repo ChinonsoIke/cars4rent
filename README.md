@@ -2,7 +2,7 @@
 
 Vehicle rental management system for **CS425 Software Engineering**. Customers search, book, and pay online. Staff run checkout/return. Fleet managers maintain the catalogue. Managers read utilisation and revenue.
 
-Stack: **Node.js / Express** API, **React** (Vite) client, **Prisma + SQLite**, **JWT + bcrypt** auth with role-based access.
+Stack: **Node.js / Express** API, **React** (Vite) client, **Prisma + SQLite or PostgreSQL**, **JWT + bcrypt** auth with role-based access.
 
 ## Architecture
 
@@ -11,7 +11,7 @@ Stack: **Node.js / Express** API, **React** (Vite) client, **Prisma + SQLite**, 
 | Controller | `backend/src/controllers` — HTTP only |
 | Service | `backend/src/services` — booking rules, pricing, checkout, fleet, reports |
 | Repository | `backend/src/repositories` — Prisma data access |
-| Entities / DB | `backend/prisma/schema.prisma` — users, locations, vehicles, bookings, agreements, payments, invoices |
+| Entities / DB | `backend/prisma/schema.prisma` (SQLite) and `backend/prisma/postgresql/schema.prisma` (PostgreSQL) — users, locations, vehicles, bookings, agreements, payments, invoices |
 
 Docs used for analysis (Vision, SRS, collaboration/VOPC) are in [`docs/`](docs/).
 
@@ -35,6 +35,21 @@ npm run dev
 ```
 
 Open [http://localhost:5173](http://localhost:5173). API: [http://localhost:4000/api/health](http://localhost:4000/api/health).
+
+SQLite is the default. To use PostgreSQL instead, start the database and point the API at it:
+
+```bash
+docker compose up -d postgres
+```
+
+In `backend/.env`:
+
+```
+DB_PROVIDER=postgresql
+DATABASE_URL="postgresql://cars4rent:cars4rent@localhost:5432/cars4rent"
+```
+
+Then migrate and start as usual (`npm run prisma:migrate` / `npm run prisma:seed` / `npm run dev`). `DB_PROVIDER` is read at process start, so restart the API after changing it.
 
 ## Demo accounts
 

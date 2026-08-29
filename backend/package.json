@@ -6,11 +6,11 @@
   "scripts": {
     "dev": "node --watch-path=src src/server.js",
     "start": "node src/server.js",
-    "start:prod": "prisma migrate deploy && node src/server.js",
-    "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev --name init",
+    "start:prod": "node scripts/prisma-cli.js migrate deploy && node src/server.js",
+    "prisma:generate": "node scripts/prisma-generate.js",
+    "prisma:migrate": "node scripts/prisma-cli.js migrate dev",
     "prisma:seed": "node prisma/seed.js",
-    "db:reset": "prisma migrate reset --force",
+    "db:reset": "node scripts/prisma-cli.js migrate reset --force",
     "test": "jest --runInBand --forceExit"
   },
   "prisma": {
