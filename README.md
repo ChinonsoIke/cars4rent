@@ -4,7 +4,7 @@ Vehicle rental management system for **CS425 Software Engineering**. Customers s
 
 Stack: **Node.js / Express** API, **React** (Vite) client, **Prisma + SQLite**, **JWT + bcrypt** auth with role-based access.
 
-## Architecture (rubric mapping)
+## Architecture
 
 | Rubric layer | Where it lives |
 |---|---|
@@ -19,7 +19,7 @@ Docs used for analysis (Vision, SRS, collaboration/VOPC) are in [`docs/`](docs/)
 
 ```bash
 cd backend
-cp .env.example .env   # already present for demo
+cp .env.example .env
 npm install
 npx prisma migrate dev --name init
 npm run prisma:seed
@@ -75,32 +75,13 @@ npm test
 
 Covers pricing, lockout, overlap prevention, underage rejection, 24h modify rule, retire rule, and licence-gated checkout.
 
-## Security extra credit
+## Security
 
 - JWT signed on the server; password hashes use bcrypt
-- Role checks on API routes (hiding UI is not enough)
+- Role checks on API routes
 - Payment adapter never persists PAN
 - Secrets come from environment variables (`.env`), not source
 
-## One process (frontend + backend together)
+## Cloud
 
-The React app calls `/api`, so it does not need a separate frontend host. Build the client, then start Express: it serves `frontend/dist` and the API on the **same port**.
-
-```bash
-npm run install:all
-npm run start:local
-```
-
-Open [http://localhost:4000](http://localhost:4000). Day-to-day work can still use two terminals (`dev:api` + `dev:web`) as above.
-
-## Cloud extra credit
-
-Deploy the **repo root** as a single Node web service (Render, Railway, Fly). Example Render settings:
-
-- **Build:** `npm run install:all && npm run build`
-- **Start:** `npm start`
-- **Env vars:** `NODE_ENV=production`, `NPM_CONFIG_PRODUCTION=false` (so Vite is installed during build), `PORT` (the host usually sets this), `JWT_SECRET`, `SKIP_EMAIL_VERIFY=true`, `SEED_DATABASE=true`, `DATABASE_URL`, `CORS_ORIGIN=https://your-app.onrender.com`
-
-`SEED_DATABASE=true` loads demo accounts if the database is empty. Use `SEED_DATABASE=reset` only when you want to wipe and reseed on every start. You can still run `cd backend && npm run prisma:seed` locally.
-
-SQLite (`file:./dev.db`) is fine for a class demo on a host with a persistent disk. On ephemeral free tiers the file is wiped on each deploy; use Postgres for a durable extra-credit deploy (change `provider` in `prisma/schema.prisma` to `postgresql` and set `DATABASE_URL` to the hosted database). Never put `JWT_SECRET` in git.
+https://cars4rent.onrender.com/
